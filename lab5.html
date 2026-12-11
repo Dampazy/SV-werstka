@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <link rel="icon" type="image/png" href="images/logo-sv.png" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/words.css" />
+    <title>Составить объявление · СТРОИМ ВМЕСТЕ</title>
+    <style>
+      .lab-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .lab-page main {
+        flex: 1;
+      }
+
+      .lab-page .footer {
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body class="lab-page">
+    <header class="header">
+      <div class="header-content">
+        <a class="logo" href="index.html#top">
+          <span class="logo-house">СВ</span>
+          <span class="logo-text">
+            СТРОИМ
+            <br />
+            ВМЕСТЕ
+          </span>
+        </a>
+        <nav>
+          <ul class="main-menu">
+            <li class="labs">
+              <button
+                class="burger"
+                type="button"
+                aria-label="Открыть меню"
+                aria-expanded="false"
+                aria-controls="header-menu"
+              >
+                <span></span>
+                <span></span>
+                <span></span>
+              </button>
+              <ul class="labs-menu" id="header-menu" hidden>
+                <li>
+                  <a href="lab2.html">Лабораторная №2</a>
+                </li>
+                <li>
+                  <a href="lab3.html">Лабораторная №3</a>
+                </li>
+                <li>
+                  <a href="lab4.html">Лабораторная №4</a>
+                </li>
+                <li>
+                  <a href="lab5.html">Лабораторная №5 · Слова</a>
+                </li>
+                <li class="menu-course">
+                  <span>Курсовая работа</span>
+                  <a href="coursework/index.html">Распознавание квадратов</a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="words-page">
+        <p class="eyebrow">Лабораторная №5 · Вариант 2</p>
+        <h1>Слова для объявления</h1>
+        <p class="intro">
+          Разберите строку, перенесите слова из блока 2 в блок 3 и нажимайте на них, чтобы собрать
+          текст объявления в блоке 1.
+        </p>
+        <div class="words-layout">
+          <section class="word-panel selection">
+            <h2>Блок 3 · Выбранные слова</h2>
+            <div id="block3" class="drop-target"></div>
+          </section>
+          <section class="word-panel source">
+            <h2>Блок 2 · Слова</h2>
+            <div id="block2" class="drop-target"></div>
+          </section>
+          <section class="word-panel result">
+            <h2>Блок 1 · Объявление</h2>
+            <form id="words-form">
+              <label for="inputLine">Слова и числа через дефис «-»</label>
+              <div class="input-row">
+                <input
+                  id="inputLine"
+                  type="text"
+                  value="светлая - квартира - ремонт - Балкон - Центр - 65 - 2"
+                  required
+                />
+                <button id="parseBtn" type="submit">Разобрать</button>
+              </div>
+            </form>
+            <div id="output" aria-live="polite"></div>
+            <p id="status" role="status"></p>
+            <p id="click-info"></p>
+            <button type="button" id="clear-output">Очистить текст</button>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <span class="ftr-name">СТРОИМ ВМЕСТЕ · СПБ · Вангонен Артем · учебный проект</span>
+    </footer>
+    <script src="js/words.js" defer></script>
+    <script src="js/menu.js"></script>
+  </body>
+</html>

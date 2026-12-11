@@ -1,0 +1,190 @@
+body {
+  background: #f7f6f3;
+  color: #282a2c;
+}
+
+.lab-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-page .header,
+.lab-page .footer {
+  flex-shrink: 0;
+}
+
+.lab-page main {
+  flex: 1 0 auto;
+}
+
+.words-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.eyebrow {
+  color: #ca4831;
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin: 0 0 12px;
+}
+
+.words-page h1 {
+  font-size: 30px;
+  margin: 0 0 14px;
+}
+
+.intro {
+  color: #555b61;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.words-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.word-panel {
+  min-width: 0;
+  background: white;
+  border: 1px solid #d5d1ca;
+  padding: 18px;
+  border-radius: 5px;
+}
+
+.word-panel h2 {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+.selection {
+  grid-column: 1 / -1;
+  border-color: #8daabd;
+}
+
+#block3 {
+  position: relative;
+  height: 120px;
+  background: #eef3f6;
+}
+
+#block2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-height: 290px;
+}
+
+#words-form label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+#inputLine {
+  min-width: 0;
+  flex: 1;
+  padding: 11px;
+  border: 1px solid #bdb9b2;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.words-page button {
+  background: #ca4831;
+  color: white;
+  border: 0;
+  border-radius: 4px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.words-page button:hover {
+  background: #ad3925;
+}
+
+#output {
+  border: 2px solid #ca4831;
+  min-height: 70px;
+  padding: 12px;
+  margin: 18px 0;
+  font-size: 20px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.help,
+#status {
+  font-size: 14px;
+  color: #62656a;
+  line-height: 1.6;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #777;
+  border-radius: 0;
+  color: #202529;
+  font-size: 14px;
+  cursor: grab;
+  user-select: none;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#block2 .pill {
+  width: 170px;
+}
+
+.pill-floating {
+  position: absolute;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+@media (max-width: 650px) {
+  .words-page {
+    padding: 24px 12px;
+  }
+
+  .words-layout {
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .word-panel {
+    padding: 10px;
+  }
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  #block2 .pill {
+    width: 100%;
+    padding: 7px 4px;
+  }
+
+  .words-page h1 {
+    font-size: 25px;
+  }
+}

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Распознавание квадратов · Курсовая работа</title>
+    <link rel="icon" type="image/png" href="images/logo-sv.png" />
+    <link rel="stylesheet" href="css/squares.css" />
+  </head>
+  <body class="course-page">
+    <header class="course-header">
+      <span>Курсовая работа · Вариант 13</span>
+      <a href="../index.html">На основной сайт</a>
+    </header>
+    <main>
+      <p class="course-label">Курсовая работа · Вариант 13</p>
+      <h1>Распознавание квадратов</h1>
+      <p class="subtitle">
+        Сравни цветные клетки и найди среди квадратов такой же, как образец. На среднем уровне
+        квадраты вращаются, а на сложном нужно запомнить образец и найти его копию. Первая ошибка
+        завершает партию.
+      </p>
+      <div class="game-layout">
+        <form id="game-settings" class="game-panel">
+          <h2>Настройки игры</h2>
+          <label>
+            Имя игрока
+            <input
+              id="player"
+              type="text"
+              maxlength="24"
+              placeholder="Игрок"
+              autocomplete="nickname"
+            />
+          </label>
+          <label>
+            Сложность
+            <select id="difficulty">
+              <option value="easy">Лёгкая · 10 квадратов</option>
+              <option value="normal">Средняя · 12 квадратов · вращение</option>
+              <option value="hard">Сложная · 14 квадратов · память</option>
+            </select>
+          </label>
+          <label>
+            Размер сетки
+            <select id="size">
+              <option value="0">По сложности</option>
+              <option value="3">3 × 3</option>
+              <option value="4">4 × 4</option>
+              <option value="5">5 × 5</option>
+              <option value="6">6 × 6</option>
+            </select>
+          </label>
+          <label class="check-label">
+            <input id="timed" type="checkbox" checked />
+            Играть на время
+          </label>
+          <button class="start-button" id="start" type="submit">Начать игру</button>
+          <small>Настройки можно менять во время игры. Они применятся в следующем раунде.</small>
+        </form>
+        <section class="play-area" aria-label="Игровое поле">
+          <div class="game-stats">
+            <span>
+              Раунд
+              <strong id="round">0 / 5</strong>
+            </span>
+            <span>
+              Очки
+              <strong id="score">0</strong>
+            </span>
+            <span>
+              Секунды
+              <strong id="time">—</strong>
+            </span>
+            <span>
+              Серия
+              <strong id="streak">0 / 3</strong>
+            </span>
+          </div>
+          <div class="target-row">
+            <div id="target"><span>?</span></div>
+            <div>
+              <h2>Образец</h2>
+              <p id="target-note" role="status">
+                Повороты на 90°, 180° и 270° считаются совпадением.
+              </p>
+            </div>
+          </div>
+          <p id="message" role="status">Выбери настройки и нажми «Начать игру».</p>
+          <div class="game-tools">
+            <button id="hint" class="hint-button" type="button" disabled>
+              Подсказка · −30 от награды
+            </button>
+            <button id="review" class="hint-button" type="button" hidden disabled>
+              Посмотреть ещё раз · −20 от награды
+            </button>
+            <small>
+              Каждая подсказка доступна один раз за раунд. Увеличение — 2 секунды, повторный
+              просмотр — 3 секунды.
+            </small>
+          </div>
+          <div id="board" aria-label="Квадраты для выбора"></div>
+        </section>
+      </div>
+      <section id="result" class="game-rules" hidden aria-live="polite">
+        <h2 id="result-title">Итог партии</h2>
+        <p class="result-numbers">
+          Очки:
+          <strong id="result-score">0</strong>
+          · Ошибки:
+          <strong id="result-errors">0</strong>
+          · Подсказки:
+          <strong id="result-hints">0</strong>
+        </p>
+        <button id="again" class="hint-button" type="button">Ещё раз</button>
+      </section>
+      <section class="game-rules">
+        <h2>Как играть</h2>
+        <ol>
+          <li>Обычный клик — выбрать ответ. Квадраты можно перетаскивать внутри поля.</li>
+          <li>
+            Shift + левая кнопка — повернуть на 90° влево, правая кнопка — на 90° вправо. Нажатие
+            колёсика — поставить или снять метку. Поворот, метка и перетаскивание не считаются
+            выбором ответа.
+          </li>
+          <li>
+            На лёгком и среднем уровнях повороты считаются совпадением. На сложном варианты
+            изначально стоят прямо: ищи копию образца по памяти. На всех уровнях можно поворачивать
+            квадраты вручную. Зеркальное отражение совпадением не считается.
+          </li>
+          <li>
+            Первая ошибка сразу завершает партию. За правильный ответ начисляется 100, 150 или 200
+            очков в зависимости от уровня, плюс оставшиеся секунды и за вычетом подсказок.
+          </li>
+          <li>
+            Подсказка на две секунды увеличивает правильный квадрат в 1,5 раза. Её можно взять один
+            раз за раунд: награда за ответ уменьшится на 30 очков, но не станет отрицательной.
+          </li>
+          <li>
+            На сложном уровне можно ещё раз открыть образец на 3 секунды — один раз за раунд за −20
+            очков от награды. Время поиска не останавливается.
+          </li>
+          <li>
+            За три правильных ответа подряд начисляется бонус 50 очков. После бонуса начинается
+            новая серия. Любая ошибка сбрасывает серию, подсказка её не прерывает.
+          </li>
+          <li>
+            В партии пять раундов. Если время закончилось, партия завершается. Без таймера можно
+            играть спокойно, но без бонуса за секунды.
+          </li>
+        </ol>
+        <details>
+          <summary>Чем отличаются уровни</summary>
+          <p>
+            Лёгкий: 3 × 3, два цвета, 10 вариантов, 60 секунд на раунд.
+            <br />
+            Средний: 4 × 4, четыре цвета, 12 вариантов, 50 секунд. Сетки вращаются с разными
+            скоростями: оборот за 8, 16 или 24 секунды. Номера стоят на месте. При включённом в
+            системе уменьшении движения вращение отключается.
+            <br />
+            Сложный: по умолчанию 3 × 3, четыре цвета, 14 вариантов без автоматического вращения, 40
+            секунд на поиск. Время на запоминание зависит от размера: 3 × 3 — 8 секунд, 4 × 4 — 12,
+            5 × 5 — 18, 6 × 6 — 25. Образец и варианты изначально не повёрнуты, ручной поворот
+            доступен. Затем он скроется, появятся варианты и начнётся поиск по памяти. Это работает
+            и без таймера. Подсказка по-прежнему доступна во время поиска.
+            <br />
+            Размер можно выбрать отдельно. За правильный ответ начисляется 100 / 150 / 200 очков с
+            учётом штрафов за подсказки, затем добавляется бонус времени. Первая ошибка завершает
+            партию.
+          </p>
+        </details>
+      </section>
+      <section class="game-rules">
+        <h2>Последние партии</h2>
+        <p>
+          Лучший результат среди сохранённых:
+          <strong id="best">0</strong>
+        </p>
+        <p id="empty-history">Здесь появится результат первой завершённой партии.</p>
+        <ol id="history"></ol>
+        <small id="save-note">Пять последних результатов сохраняются в этом браузере.</small>
+      </section>
+    </main>
+    <footer class="footer">
+      <span class="ftr-name">СТРОИМ ВМЕСТЕ · СПБ · Вангонен Артем · учебный проект</span>
+    </footer>
+    <script type="module" src="js/game.js"></script>
+  </body>
+</html>

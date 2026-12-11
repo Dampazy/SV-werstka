@@ -1,5 +1,3 @@
-
-
 const button = document.querySelector('.burger');
 const menu = document.querySelector('.labs-menu');
 const mainMenu = document.querySelector('.main-menu');
@@ -15,22 +13,29 @@ function setMenuOpen(open) {
 
 function moveSiteLinks() {
   if (narrowScreen.matches) {
-
     menu.prepend(...siteLinks);
   } else {
-    siteLinks.forEach(link => mainMenu.insertBefore(link, labs));
+    siteLinks.forEach((link) => {
+      return mainMenu.insertBefore(link, labs);
+    });
   }
   setMenuOpen(false);
 }
 
-button.addEventListener('click', () => setMenuOpen(menu.hidden));
-document.addEventListener('click', event => {
-  if (!event.target.closest('.labs')) setMenuOpen(false);
+button.addEventListener('click', () => {
+  return setMenuOpen(menu.hidden);
 });
-menu.addEventListener('click', event => {
-  if (event.target.closest('a')) setMenuOpen(false);
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.labs')) {
+    setMenuOpen(false);
+  }
 });
-document.addEventListener('keydown', event => {
+menu.addEventListener('click', (event) => {
+  if (event.target.closest('a')) {
+    setMenuOpen(false);
+  }
+});
+document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !menu.hidden) {
     setMenuOpen(false);
     button.focus();

@@ -5,25 +5,25 @@ const questionBank = [
     text: 'А голос у него был не такой, как у почтальона Печкина, дохленький. У Гаврюши голосище был, как у электрички. Он _____ _____ на ноги поднимал.',
     answers: ['Пол деревни, за раз', 'Полдеревни, зараз', 'Пол-деревни, за раз'],
     correct: [1],
-    explanation: 'Полдеревни пишется слитно. Зараз — наречие со значением «одним махом».',
+    explanation: 'Полдеревни пишется слитно. Зараз — наречие со значением «одним махом».'
   },
   {
     text: 'А эти слова как пишутся?',
     answers: ['Капуччино и эспрессо', 'Каппуччино и экспресо', 'Капучино и эспрессо'],
     correct: [2],
-    explanation: 'Нормативное написание: «капучино» и «эспрессо».',
+    explanation: 'Нормативное написание: «капучино» и «эспрессо».'
   },
   {
     text: 'Как нужно писать?',
     answers: ['Черезчур', 'Черес-чур', 'Чересчур'],
     correct: [2],
-    explanation: 'Правильное написание — «чересчур». Это слово нужно запомнить.',
+    explanation: 'Правильное написание — «чересчур». Это слово нужно запомнить.'
   },
   {
     text: 'Где допущена ошибка?',
     answers: ['Аккордеон', 'Белиберда', 'Эпелепсия'],
     correct: [2],
-    explanation: 'Правильно: «эпилепсия», с буквой «и».',
+    explanation: 'Правильно: «эпилепсия», с буквой «и».'
   },
   {
     text: 'В каких предложениях слово «одевать» употреблено правильно?',
@@ -31,11 +31,12 @@ const questionBank = [
       'Мама одевает ребёнка перед прогулкой.',
       'Он одевает пальто и выходит на улицу.',
       'Стилист одевает клиента перед фотосессией.',
-      'Она одевает шапку и бежит на работу.',
+      'Она одевает шапку и бежит на работу.'
     ],
     correct: [0, 2],
-    explanation: 'Одевают кого-то: ребёнка или клиента. Надевают что-то: пальто или шапку. Здесь нужно выбрать оба правильных предложения.',
-  },
+    explanation:
+      'Одевают кого-то: ребёнка или клиента. Надевают что-то: пальто или шапку. Здесь нужно выбрать оба правильных предложения.'
+  }
 ];
 
 const startButton = document.querySelector('.test-start');
@@ -110,7 +111,7 @@ function showNextQuestion() {
   const title = document.createElement('button');
   title.type = 'button';
   title.className = 'question-title';
-  title.textContent = (answeredCount + 1) + '. ' + currentQuestion.text;
+  title.textContent = answeredCount + 1 + '. ' + currentQuestion.text;
   title.disabled = true;
   heading.append(title);
   card.append(heading);
@@ -193,7 +194,10 @@ function showNextQuestion() {
   questionButtons.push(title);
   reviewBlocks.push(review);
   questionsArea.append(card);
-  questionsArea.scrollTo({left: questionsArea.scrollWidth, behavior: 'smooth'});
+  questionsArea.scrollTo({
+    left: questionsArea.scrollWidth,
+    behavior: 'smooth'
+  });
 }
 
 function checkAnswer() {
