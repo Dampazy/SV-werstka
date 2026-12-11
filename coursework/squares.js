@@ -6,15 +6,15 @@ const HINT_PENALTY = 30;
 const REVIEW_PENALTY = 20;
 const MEMORY_SECONDS_BY_SIZE = { 3: 8, 4: 12, 5: 18, 6: 25 };
 const PALETTE = [
-  '#db624c', // Красный
-  '#478abb', // Синий
-  '#e8bd45', // Жёлтый
-  '#568d66', // Зелёный
-  '#9353b5', // Фиолетовый
-  '#ec8cba'  // Розовый
+  '#db624c', 
+  '#478abb', 
+  '#e8bd45', 
+  '#568d66', 
+  '#9353b5', 
+  '#ec8cba'  
 ];
 
-// Квадрат хранится как массив строк. Число в клетке — номер цвета.
+
 const LEVELS = {
   easy: {
     size: 3,
@@ -38,8 +38,8 @@ const LEVELS = {
     exact: true
   }
 };
-// Поворачиваем массив клеток на 90 градусов по часовой стрелке.
-// Генерация квадратов и расположение карточек
+
+
 function rotateSquare(square) {
   return square.map((row, y) => {
     return row.map((cell, x) => square[square.length - 1 - x][y]);
@@ -47,15 +47,15 @@ function rotateSquare(square) {
 }
 // Находим общий ключ для всех поворотов одного рисунка.
 function getSquareKey(square) {
-  // Один ключ для всех четырёх поворотов: так исключаем дубликаты.
   const keys = [];
   for (let i = 0; i < 4; i++) {
     keys.push(square.flat().join(''));
     square = rotateSquare(square);
   }
+
   return keys.sort()[0];
 }
-// Создаём разные квадраты и выбираем один из них образцом.
+
 function createRound(size, colors, count, allowRotations = true) {
   const squares = [];
   const keys = new Set();
@@ -78,7 +78,7 @@ function createRound(size, colors, count, allowRotations = true) {
   }
   const answer = Math.floor(Math.random() * count);
   let target = squares[answer].map((row) => [...row]);
-  // В режиме памяти ищем точную копию, поэтому образец не поворачиваем.
+  
   if (allowRotations) {
     for (let i = Math.floor(Math.random() * 4); i > 0; i--) {
       target = rotateSquare(target);
@@ -91,7 +91,7 @@ function createRound(size, colors, count, allowRotations = true) {
   };
 }
 
-// Случайные координаты с проверкой пересечений, без привязки к сетке.
+
 function getCardPositions(count, width, height, cardWidth = 88, cardHeight = 105) {
   const margin = Math.min(20, Math.max(0, (width - cardWidth) / 2));
   for (let retry = 0; retry < 12; retry++) {
@@ -241,12 +241,9 @@ function updateClock() {
   }
 }
 
+// Завершает партию поражением, если пять правильных ответов не набраны за минуту.
 function finishTimedGame() {
-  const won = correctAnswers > 0 && totalMistakes === 0;
-  const reason = won
-    ? 'Победа! Минута без ошибок!'
-    : 'Время вышло. Нет правильных ответов.';
-  finishGame(reason, won);
+  finishGame('Время вышло. Нужно выбрать пять правильных квадратов.');
 }
 
 function startRound() {
@@ -275,9 +272,7 @@ function startRound() {
   updateHintButtons();
   board.classList.add('is-playing');
   board.classList.toggle('is-spinning', Boolean(roundSettings.spinning));
-  getElement('round').textContent = timedGame
-    ? roundNumber
-    : `${roundNumber} / ${ROUNDS_PER_GAME}`;
+  getElement('round').textContent = `${roundNumber} / ${ROUNDS_PER_GAME}`;
   getElement('message').textContent = roundSettings.exact
     ? 'Найди копию образца по памяти. Поворот вручную не считается ошибкой.'
     : 'Найди квадрат, который совпадает с образцом при повороте.';
@@ -312,6 +307,7 @@ function beginMemorization() {
   }, memorySeconds * 1000);
 }
 
+//поворот на среднемуровне
 function renderCards() {
   board.replaceChildren();
   currentRound.squares.forEach((square, index) => {
@@ -443,6 +439,8 @@ function placeCard(card, x, y) {
   card.style.top = `${Math.max(margin, Math.min(y, maxY))}px`;
 }
 
+
+//поворот
 function setupControls(card, turnGrid, index) {
   let angle = 0;
   let drag = null;
@@ -489,7 +487,7 @@ function setupControls(card, turnGrid, index) {
   card.addEventListener('pointerdown', (event) => {
     if (event.button === 1) {
       event.preventDefault();
-    } // Не включаем автопрокрутку колёсиком.
+    } 
     if (isTabHeld && (event.button === 0 || event.button === 2)) {
       turn(event.button === 0 ? -90 : 90);
       suppressClick = true;
@@ -509,6 +507,8 @@ function setupControls(card, turnGrid, index) {
     };
     card.setPointerCapture(event.pointerId);
   });
+
+  //перетаскивание
   card.addEventListener('pointermove', (event) => {
     if (!drag || drag.id !== event.pointerId || !isRoundActive) {
       return;
@@ -527,6 +527,7 @@ function setupControls(card, turnGrid, index) {
     if (!drag || drag.id !== event.pointerId) {
       return;
     }
+    
     suppressClick = drag.moved || event.type === 'pointercancel';
     drag = null;
     card.classList.remove('dragging');
@@ -544,6 +545,9 @@ function setupControls(card, turnGrid, index) {
     }
   });
 }
+
+
+
 // Проверка ответа и завершение партии
 function chooseSquare(index, card) {
   if (!isRoundActive || card.disabled) {
@@ -575,20 +579,20 @@ function chooseSquare(index, card) {
   );
   revealTarget();
   score += earnedPoints;
+  
   getElement('score').textContent = score;
   card.classList.add('correct');
   board.querySelectorAll('button').forEach((button) => {
     button.disabled = true;
   });
   getElement('message').textContent = `Верно! +${earnedPoints} очков.`;
-  nextRoundTimeout = setTimeout(() => {
-    if (!timedGame && roundNumber === ROUNDS_PER_GAME) {
-      finishGame('Победа! Все пять раундов пройдены!', true);
-    } else {
-      startRound();
-    }
-  }, 1100);
+  if (correctAnswers >= ROUNDS_PER_GAME) {
+    finishGame('Победа! Пять правильных ответов подряд!', true);
+    return;
+  }
+  nextRoundTimeout = setTimeout(startRound, 1100);
 }
+
 
 function finishGame(reason, won = false) {
   if (!isGameRunning) {
@@ -718,7 +722,6 @@ document.addEventListener('visibilitychange', () => {
 function showDefeat() {
   const effect = getElement('defeat-effect');
   effect.classList.remove('is-visible');
-  // Перезапускаем эффект, даже если новая партия закончилась до конца анимации.
   void effect.offsetWidth;
   effect.classList.add('is-visible');
 }

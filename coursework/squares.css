@@ -285,6 +285,9 @@ body {
   cursor: default;
 }
 
+
+
+
 .square-card.hinted {
   transform: rotate(var(--tilt, 0deg)) scale(1.5);
   z-index: 5;
