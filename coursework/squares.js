@@ -756,19 +756,3 @@ getElement('victory-effect').addEventListener('animationend', (event) => {
   }
 });
 
-// Дополнительные сведения открываются поверх игрового экрана.
-document.querySelectorAll('.game-rules:not(#result)').forEach((section) => {
-  const heading = section.querySelector('h2');
-  const details = document.createElement('details');
-  details.className = 'extra-panel';
-  const summary = document.createElement('summary');
-  summary.textContent = heading ? heading.textContent : 'Подробнее';
-  details.append(summary);
-  section.before(details);
-  details.append(section);
-  details.addEventListener('toggle', () => {
-    if (details.open) document.querySelectorAll('.extra-panel').forEach((other) => {
-      if (other !== details) other.open = false;
-    });
-  });
-});
