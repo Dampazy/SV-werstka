@@ -331,18 +331,29 @@ function renderCards() {
 }
 
 function arrangeCards() {
-  const firstCard = board.children[0];
-  const layout = getCardPositions(
-    roundSettings.count,
-    board.clientWidth,
-    500,
-    firstCard.offsetWidth,
-    firstCard.offsetHeight
-  );
-  board.style.height = `${layout.height}px`;
-  layout.positions.forEach((position, index) => {
-    board.children[index].style.left = `${position.x}px`;
-    board.children[index].style.top = `${position.y}px`;
+  const count = board.children.length;
+  if (!count) return;
+  const width = board.clientWidth;
+  const height = board.clientHeight;
+  let best = { size: 0, cols: 1, rows: count };
+  for (let cols = 1; cols <= count; cols++) {
+    const rows = Math.ceil(count / cols);
+    const size = Math.min(width / cols, height / rows);
+    if (size > best.size) best = { size, cols, rows };
+  }
+  const cardSize = Math.max(12, Math.min(88, Math.floor(best.size / 1.65)));
+  board.style.setProperty('--card-size', `${cardSize}px`);
+  const slots = Array.from({ length: best.cols * best.rows }, (_, i) => i);
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+  Array.from(board.children).forEach((card, i) => {
+    const slot = slots[i];
+    const cellW = width / best.cols;
+    const cellH = height / best.rows;
+    card.style.left = `${(slot % best.cols + 0.5) * cellW - card.offsetWidth / 2}px`;
+    card.style.top = `${(Math.floor(slot / best.cols) + 0.5) * cellH - card.offsetHeight / 2}px`;
   });
 }
 
@@ -559,7 +570,7 @@ function chooseSquare(index, card) {
   }
   if (index !== currentRound.answer) {
     totalMistakes++;
-
+    console.log('Неправильно!');
     card.classList.add('wrong');
     finishGame('Неверный квадрат. Партия окончена.');
     return;
@@ -585,6 +596,7 @@ function chooseSquare(index, card) {
   board.querySelectorAll('button').forEach((button) => {
     button.disabled = true;
   });
+  console.log('Правильно!');
   getElement('message').textContent = `Верно! +${earnedPoints} очков.`;
   if (correctAnswers >= ROUNDS_PER_GAME) {
     finishGame('Победа! Пять правильных ответов подряд!', true);
@@ -686,11 +698,9 @@ settingsForm.addEventListener('change', () => {
   }
 });
 // При сужении окна сохраняем положения, ограничивая их границами поля.
-window.addEventListener('resize', () => {
-  board.querySelectorAll('button').forEach((card) => {
-    placeCard(card, card.offsetLeft, card.offsetTop);
-  });
-});
+window.addEventListener('resize', arrangeCards);
+new ResizeObserver(arrangeCards).observe(board);
+
 loadHistory();
 showHistory();
 
@@ -744,4 +754,21 @@ getElement('victory-effect').addEventListener('animationend', (event) => {
   if (event.target === getElement('victory-effect')) {
     getElement('victory-effect').classList.remove('is-visible');
   }
+});
+
+// Дополнительные сведения открываются поверх игрового экрана.
+document.querySelectorAll('.game-rules:not(#result)').forEach((section) => {
+  const heading = section.querySelector('h2');
+  const details = document.createElement('details');
+  details.className = 'extra-panel';
+  const summary = document.createElement('summary');
+  summary.textContent = heading ? heading.textContent : 'Подробнее';
+  details.append(summary);
+  section.before(details);
+  details.append(section);
+  details.addEventListener('toggle', () => {
+    if (details.open) document.querySelectorAll('.extra-panel').forEach((other) => {
+      if (other !== details) other.open = false;
+    });
+  });
 });
