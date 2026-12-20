@@ -352,8 +352,8 @@ function arrangeCards() {
     const slot = slots[i];
     const cellW = width / best.cols;
     const cellH = height / best.rows;
-    card.style.left = `${(slot % best.cols + 0.5) * cellW - card.offsetWidth / 2}px`;
-    card.style.top = `${(Math.floor(slot / best.cols) + 0.5) * cellH - card.offsetHeight / 2}px`;
+    card.style.left = `${(slot % best.cols) * cellW + 4 + Math.random() * Math.max(0, cellW - card.offsetWidth - 8)}px`;
+    card.style.top = `${Math.floor(slot / best.cols) * cellH + 4 + Math.random() * Math.max(0, cellH - card.offsetHeight - 8)}px`;
   });
 }
 
