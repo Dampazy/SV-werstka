@@ -341,7 +341,7 @@ function arrangeCards() {
     const size = Math.min(width / cols, height / rows);
     if (size > best.size) best = { size, cols, rows };
   }
-  const cardSize = Math.max(12, Math.min(88, Math.floor(best.size / 1.65)));
+  const cardSize = Math.max(24, Math.min(112, Math.floor(Math.min(best.size / 1.45, height / best.rows - 30))));
   board.style.setProperty('--card-size', `${cardSize}px`);
   const slots = Array.from({ length: best.cols * best.rows }, (_, i) => i);
   for (let i = slots.length - 1; i > 0; i--) {
@@ -354,6 +354,7 @@ function arrangeCards() {
     const cellH = height / best.rows;
     card.style.left = `${(slot % best.cols) * cellW + 4 + Math.random() * Math.max(0, cellW - card.offsetWidth - 8)}px`;
     card.style.top = `${Math.floor(slot / best.cols) * cellH + 4 + Math.random() * Math.max(0, cellH - card.offsetHeight - 8)}px`;
+    if (card.classList.contains("hinted")) placeCard(card, card.offsetLeft, card.offsetTop);
   });
 }
 
@@ -394,11 +395,11 @@ function updateHintButtons() {
   getElement('review').hidden = !roundSettings.memory;
   getElement('review').disabled = !hintAvailable || !roundSettings.memory;
   getElement('hint').textContent =
-    hintsUsed > 0 ? 'Подсказка использована' : `Подсказка · −${HINT_PENALTY} от награды`;
+    hintsUsed > 0 ? 'Использовано' : `Подсказка · −${HINT_PENALTY}`;
   getElement('review').textContent =
     hintsUsed > 0
-      ? 'Подсказка использована'
-      : `Посмотреть ещё раз · −${REVIEW_PENALTY} от награды`;
+      ? 'Использовано'
+      : `Повтор · −${REVIEW_PENALTY}`;
 }
 
 // Подсказки
@@ -443,7 +444,7 @@ function showHint() {
 function placeCard(card, x, y) {
   // Запас учитывает вращение сетки; перетаскивание не выходит за поле.
   const scale = card.classList.contains('hinted') ? 1.5 : 1;
-  const margin = 20 * scale + ((scale - 1) * card.offsetWidth) / 2;
+  const margin = 4 + ((scale - 1) * card.offsetHeight) / 2;
   const maxX = Math.max(margin, board.clientWidth - card.offsetWidth - margin);
   const maxY = Math.max(margin, board.clientHeight - card.offsetHeight - margin);
   card.style.left = `${Math.max(margin, Math.min(x, maxX))}px`;
@@ -635,6 +636,8 @@ function finishGame(reason, won = false) {
     `${reason} Результат: ${score} очков. Правильный квадрат выделен зелёным.`;
   getElement('start').textContent = 'Играть снова';
   getElement('result').hidden = false;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  getElement('finish').showModal();
   getElement('result-title').textContent = reason;
   getElement('result-score').textContent = score;
   getElement('result-errors').textContent = totalMistakes;
@@ -656,6 +659,7 @@ function finishGame(reason, won = false) {
 }
 // Начало новой партии
 function startGame(event) {
+  board.classList.remove('preview');
   event.preventDefault();
   getElement('defeat-effect').classList.remove('is-visible');
   getElement('victory-effect').classList.remove('is-visible');
@@ -689,6 +693,7 @@ getElement('review').addEventListener('click', reviewTarget);
 getElement('hint').addEventListener('click', showHint);
 
 getElement('again').addEventListener('click', () => {
+  getElement('finish').close();
   return settingsForm.requestSubmit();
 });
 settingsForm.addEventListener('change', () => {
@@ -756,3 +761,33 @@ getElement('victory-effect').addEventListener('animationend', (event) => {
   }
 });
 
+
+document.querySelectorAll('[data-open]').forEach(button => {
+  button.onclick = () => getElement(button.dataset.open).showModal();
+});
+document.querySelectorAll('.close').forEach(button => {
+  button.onclick = () => button.closest('dialog').close();
+});
+const expand = getElement('expand');
+expand.hidden = !document.fullscreenEnabled;
+expand.onclick = () => document.fullscreenElement
+  ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.onfullscreenchange = () => {
+  expand.title = document.fullscreenElement ? 'Выйти из полного экрана' : 'На весь экран';
+  expand.setAttribute('aria-label', expand.title);
+};
+function preview() {
+  if (isGameRunning || !getElement('result').hidden) return;
+  const cfg = readSettings();
+  currentRound = createRound(cfg.size, cfg.colors, cfg.count, !cfg.exact);
+  getElement('target').replaceChildren(createSquareElement(currentRound.target));
+  board.classList.add('preview');
+  renderCards();
+  for (const card of board.children) card.disabled = true;
+  arrangeCards();
+  getElement('target-note').textContent = 'Пример поля. Нажми «Начать игру».';
+}
+settingsForm.addEventListener('change', e => {
+  if (['size','difficulty'].includes(e.target.id)) preview();
+});
+preview();
